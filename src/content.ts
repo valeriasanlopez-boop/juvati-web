@@ -187,3 +187,47 @@ export const cta = {
   body: "Ya sea para surtir tu tienda, desarrollar una nueva línea de productos o dar vida a una idea completamente original, estaremos encantados de acompañarte en cada paso del proceso.",
   button: "Solicita aquí tu cotización",
 };
+
+// Condensado de https://juvati.odoo.com/nosotros
+export const about = {
+  title: "Donde las historias comienzan",
+  intro:
+    "Piezas artesanales hechas con intención, para acompañar momentos y permanecer en la memoria.",
+  maker: {
+    title: "Hola, soy Valeria",
+    paragraphs: [
+      "Soy la persona detrás de cada creación de Juvatí. Desde pequeña disfrutaba imaginar, diseñar, crear y regalar, y ese hobby de fechas importantes se volvió una forma de conectar con quienes también buscan expresar lo que sienten.",
+      "Juvatí ha crecido gracias a la confianza de quienes nos permiten hacer parte de sus historias.",
+    ],
+  },
+  idea: {
+    title: "Todo comenzó con una idea sencilla: conectar",
+    body: "Crear con las manos es entender lo que algo aparentemente simple puede llegar a significar.",
+  },
+  quote:
+    "Los regalos más valiosos no siempre son los más grandes, sino aquellos que logran transmitir un sentimiento, acompañar un momento y permanecer en la memoria.",
+  mission: {
+    title: "Nuestra misión",
+    body: "Crear piezas artesanales que transformen los pequeños detalles en experiencias con significado, acompañando momentos, celebraciones y nuevos comienzos.",
+  },
+  words: [
+    { label: "Recordar", family: "velas-cristal" },
+    { label: "Sentir", family: "velas-religiosas" },
+    { label: "Agradecer", family: "sets-de-regalo" },
+    { label: "Unir", family: "pulseras" },
+  ],
+  wordsNote: "Eso es lo que transforma algo material en una historia que perdura.",
+  workshop: {
+    label: "Itaguí-Medellín",
+    title: "Desde el taller",
+    body: [
+      "Cada proyecto representa una oportunidad para escuchar una historia, comprender una intención y convertirla en un detalle único.",
+      "Estudio ingeniería, así que combino lo creativo con el pensamiento estructurado: cada pedido conserva el cuidado artesanal y llega con una experiencia organizada y cercana.",
+    ],
+  },
+  cta: {
+    title: "Cuéntanos tu historia",
+    body: "Comparte tus ideas, referencias o elige productos de nuestro catálogo, y te respondemos por WhatsApp.",
+    button: "Escríbenos por WhatsApp",
+  },
+};

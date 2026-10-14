@@ -136,6 +136,9 @@ function SiteHeader({ isHome }: { isHome: boolean }) {
             <NavLink to="/mayoristas" className="header__link" onMouseEnter={closeSoon}>
               Mayoristas
             </NavLink>
+            <NavLink to="/nosotros" className="header__link" onMouseEnter={closeSoon}>
+              Nosotros
+            </NavLink>
           </nav>
           <Wordmark />
           <div className="header__meta">
@@ -156,6 +159,7 @@ function SiteHeader({ isHome }: { isHome: boolean }) {
             ))}
             <Link to="/catalogo">Ver todo el catálogo</Link>
             <Link to="/mayoristas">Mayoristas</Link>
+            <Link to="/nosotros">Nosotros</Link>
           </nav>
         )}
       </header>
@@ -163,37 +167,108 @@ function SiteHeader({ isHome }: { isHome: boolean }) {
   );
 }
 
+const socials = [
+  {
+    label: "Instagram",
+    href: contact.instagram,
+    icon: (
+      <>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: contact.facebook,
+    icon: <path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5L17 11h-3V8.5a.5.5 0 0 1 .5-.5Z" />,
+  },
+  {
+    label: "TikTok",
+    href: contact.tiktok,
+    icon: <path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.6 2.2 4.2 5 4.4" />,
+  },
+];
+
+/** Pie de página (referencia: earlofeast.com): contacto directo, enlaces clave, redes en iconos y logotipo gigante. */
 function Footer() {
   return (
     <footer className="footer">
-      <Wordmark />
-      <address>
-        <p>{contact.address}</p>
-        <p>
-          <a href={contact.phoneHref}>{contact.phone}</a>
-        </p>
-        <p>
-          <a href={`mailto:${contact.email}`}>{contact.email}</a>
-        </p>
-      </address>
-      <ul className="footer__social">
-        <li>
-          <a href={contact.instagram} target="_blank" rel="noreferrer">
-            Instagram
+      <div className="footer__top">
+        <div className="footer__talk">
+          <h2>¿Tienes una idea o quieres surtir tu tienda?</h2>
+          <a className="footer__chat" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+            <span>Escríbenos por WhatsApp</span>
+            <span className="footer__chat-cta">Abrir chat</span>
           </a>
-        </li>
-        <li>
-          <a href={contact.facebook} target="_blank" rel="noreferrer">
-            Facebook
-          </a>
-        </li>
-        <li>
-          <a href={contact.tiktok} target="_blank" rel="noreferrer">
-            TikTok
-          </a>
-        </li>
-      </ul>
-      <p className="footer__legal">Derechos reservados © Juvatí</p>
+          <p className="footer__hint">Respondemos con precios por volumen y tiempos de producción.</p>
+        </div>
+      </div>
+
+      <div className="footer__main">
+        <div className="footer__brand">
+          <ul className="footer__social">
+            {socials.map((social) => (
+              <li key={social.label}>
+                <a href={social.href} target="_blank" rel="noreferrer" aria-label={social.label}>
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" className="icon">
+                    {social.icon}
+                  </svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="footer__legal">
+            © Juvatí {new Date().getFullYear()} | Todos los derechos reservados |{" "}
+            <a href="https://juvati.odoo.com/terms" target="_blank" rel="noreferrer">
+              Política de datos y términos
+            </a>
+          </p>
+        </div>
+
+        <nav className="footer__cols" aria-label="Pie de página">
+          <ul>
+            {filters.slice(0, 4).map((filter) => (
+              <li key={filter.key}>
+                <Link to={`/catalogo?cat=${filter.key}`}>{filter.label}</Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/catalogo">Ver todo</Link>
+            </li>
+          </ul>
+          <ul>
+            <li>
+              <Link to="/nosotros">Nosotros</Link>
+            </li>
+            <li>
+              <Link to="/mayoristas">Mayoristas</Link>
+            </li>
+            <li>
+              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+                Contacto
+              </a>
+            </li>
+            <li>
+              <Link to="/mayoristas">Cambios y devoluciones</Link>
+            </li>
+          </ul>
+          <ul>
+            <li>{contact.address}</li>
+            <li>
+              <a href={contact.phoneHref}>{contact.phone}</a>
+            </li>
+            <li>
+              <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <p className="footer__giant" aria-hidden="true">
+        Juvatí
+      </p>
     </footer>
   );
 }

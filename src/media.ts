@@ -21,7 +21,22 @@ export const productImage = (productId: number) =>
 /** Fotografía sin producto (taller, equipo, empaques). Imagen existente del sitio de Juvatí. */
 export const siteImages = {
   roses: `${JUVATI_ORIGIN}/web/image/2784-1eb42483/11.png`,
+  /** Valeria, fundadora de Juvatí. Foto de https://juvati.odoo.com/nosotros */
+  valeria: `${JUVATI_ORIGIN}/web/image/2737-484d1628/WhatsApp%20Image%202026-07-11%20at%2010.53.57%20PM.webp`,
+  /**
+   * Valeria armando una pieza en su mesa de trabajo. Es la foto original que el sitio de Odoo trae
+   * dentro de un SVG con forma de hoja; se extrajo sin el recorte y vive en public/media.
+   */
+  working: "/media/taller-valeria.webp",
+  /** Mesa de trabajo vista desde arriba. */
+  workbench: `${JUVATI_ORIGIN}/web/image/2739-6c454900/WhatsApp%20Image%202026-07-11%20at%2011.15.35%20PM.webp`,
 };
+
+/** Video de YouTube de la página Nosotros: silenciado, en bucle y sin controles, como en el sitio actual. */
+export const youtubeEmbed = (videoId: string) =>
+  `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&rel=0&playsinline=1`;
+
+export const aboutVideoId = "Q2n9qluVi7Q";
 
 // Videos de referencia tomados de earlofeast.com. Son marcadores de posición:
 // se sustituyen por los videos de Juvatí cuando existan.

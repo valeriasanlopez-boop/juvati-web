@@ -1157,37 +1157,126 @@ button {
 
 /* Pie */
 .footer {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 32px;
-  align-items: start;
-  padding: 48px var(--gutter) 32px;
-  background: var(--cream);
+  position: relative;
+  overflow: hidden;
+  background: var(--plum);
+  color: var(--cream);
   font-size: 14px;
 }
 
-.footer address {
+.footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer__top {
+  padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(40px, 6vw, 72px);
+}
+
+.footer__talk {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-style: normal;
+  gap: 24px;
+  max-width: 52ch;
+}
+
+.footer__talk h2 {
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  font-weight: 400;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.footer__chat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid currentColor;
+  font-size: 1.15rem;
+}
+
+.footer__chat:hover {
+  text-decoration: none !important;
+}
+
+.footer__chat-cta {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.footer__hint {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.footer__main {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 0 var(--gutter);
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .footer__social {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  gap: 12px;
 }
 
-.footer a:not(.wordmark):hover {
-  text-decoration: underline;
+.footer__social a {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--plum);
+  transition: background-color 0.2s ease;
+}
+
+.footer__social a:hover {
+  background: var(--sand);
+  text-decoration: none;
 }
 
 .footer__legal {
-  grid-column: 1 / -1;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
   font-size: 13px;
+  line-height: 1.7;
+}
+
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.footer__cols ul {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Logotipo gigante recortado por el borde inferior */
+.footer__giant {
+  margin: clamp(24px, 4vw, 56px) 0 0;
+  padding: 0 var(--gutter);
+  font-family: var(--font-wordmark);
+  font-size: 26.5vw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 0.72;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--white);
+  user-select: none;
+  transform: translateY(18%);
 }
 
 /* Tablet y móvil */
@@ -1265,7 +1354,7 @@ button {
 
   .tiles,
   .policies__grid,
-  .footer {
+  .footer__main {
     grid-template-columns: 1fr;
   }
 
@@ -1328,3 +1417,230 @@ button {
     transition: none;
   }
 }
+
+/* Nosotros (referencia: earlofeast.com/pages/about): poco texto, fotos grandes, mucho espacio blanco */
+.about-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(40px, 7vw, 96px) var(--gutter) clamp(32px, 5vw, 64px);
+  background: var(--cream);
+}
+
+.about-hero h1 {
+  max-width: 16ch;
+  font-size: clamp(2.2rem, 3.4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--plum);
+  text-wrap: balance;
+}
+
+.about-hero p {
+  max-width: 44ch;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+/* Foto/video 16:9 junto a una columna de texto estrecha */
+.about-split {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: clamp(24px, 6vw, 96px);
+  align-items: center;
+  padding: clamp(48px, 6vw, 80px) var(--gutter) 0;
+}
+
+.about-split--reverse {
+  grid-template-columns: 5fr 7fr;
+}
+
+.about-split__media {
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.about-split__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.about-video {
+  background: var(--plum);
+}
+
+.about-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.about-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.about-text h2,
+.about-pillars h2 {
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--plum);
+  text-wrap: balance;
+}
+
+.about-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Cita centrada */
+.about-quote {
+  max-width: 34ch;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) var(--gutter);
+  text-align: center;
+}
+
+.about-quote p {
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  line-height: 1.3;
+  color: var(--plum);
+  text-wrap: balance;
+}
+
+.about-quote footer {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Pilares: cuatro tarjetas, foto y panel crema */
+.about-pillars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(40px, 5vw, 64px) var(--gutter) clamp(48px, 6vw, 80px);
+  text-align: center;
+}
+
+.about-pillars__lead {
+  max-width: 62ch;
+}
+
+.about-pillars ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.about-pillars li {
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+}
+
+.about-pillars li img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.about-pillars h3 {
+  padding: 22px 16px 26px;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--plum);
+}
+
+.about-pillars__note {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Taller: texto corto a la izquierda y tira de fotos 4:5 que se desliza hasta el borde derecho */
+.about-process {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: start;
+  padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 8vw, 112px) var(--gutter);
+}
+
+.about-process__strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(220px, 30%, 464px);
+  gap: 16px;
+  padding-right: var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.about-process__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.about-process__strip li {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.about-process__frame {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--cream);
+  overflow: hidden;
+}
+
+.about-process__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-process__strip p {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 960px) {
+  .about-split,
+  .about-split--reverse,
+  .about-process {
+    grid-template-columns: 1fr;
+    padding-right: 0;
+  }
+
+  .about-process .about-text {
+    padding-right: var(--gutter);
+  }
+
+  .about-process__strip {
+    grid-auto-columns: min(72%, 360px);
+  }
+
+  .about-split--reverse .about-split__media {
+    order: -1;
+  }
+
+  .about-pillars ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
