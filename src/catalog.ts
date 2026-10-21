@@ -1,5 +1,9 @@
-import { families } from "./families";
-import { products } from "./products";
+// Catálogo en memoria. Arranca con los datos incluidos en el código (families.ts y products.ts) y,
+// si la API está configurada, se reemplaza por lo que haya en la base de datos (inventario real).
+import { useSyncExternalStore } from "react";
+import { apiEnabled, fetchCatalog } from "./api";
+import { families as staticFamilies } from "./families";
+import { products as staticProducts } from "./products";
 import type { Family, Product } from "./types";
 
 export type FilterKey = "velas" | "yesos" | "accesorios" | "religioso" | "kids" | "regalos";
@@ -16,30 +20,90 @@ export const filters: { key: FilterKey; label: string; cover: string }[] = [
 export const isFilterKey = (value: string | null): value is FilterKey =>
   filters.some((f) => f.key === value);
 
+// ------------------------------------------------------------------ almacén
+
+interface State {
+  families: Family[];
+  products: Map<number, Product>;
+  live: boolean; // true cuando los datos vienen de la API
+  version: number;
+}
+
+let state: State = {
+  families: staticFamilies,
+  products: new Map(staticProducts.map((p) => [p.id, p])),
+  live: false,
+  version: 0,
+};
+const listeners = new Set<() => void>();
+
+const emit = (next: Partial<State>) => {
+  state = { ...state, ...next, version: state.version + 1 };
+  listeners.forEach((listener) => listener());
+};
+
+/** Hace que el componente se vuelva a dibujar cuando cambie el catálogo. */
+export function useCatalog() {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state.version,
+  );
+}
+
+export async function loadCatalog(): Promise<void> {
+  if (!apiEnabled) return;
+  try {
+    const data = await fetchCatalog();
+    if (!data.families.length) return; // base vacía: se conserva el catálogo local
+    emit({
+      families: data.families,
+      products: new Map(
+        data.products.map((p) => [
+          p.id,
+          { id: p.id, name: p.name, price: p.price, image: p.image, cats: [], stock: p.stock, available: p.available },
+        ]),
+      ),
+      live: true,
+    });
+  } catch {
+    // Sin conexión con la API: la web sigue funcionando con el catálogo local.
+  }
+}
+
+// ------------------------------------------------------------------ consultas
+
+export const allFamilies = () => state.families;
+export const isLive = () => state.live;
+
+export const findProduct = (id: number): Product | undefined => state.products.get(id);
+
 export const byId = (id: number): Product => {
-  const product = products.find((p) => p.id === id);
+  const product = state.products.get(id);
   if (!product) throw new Error(`Producto ${id} no existe en el catálogo`);
   return product;
 };
 
-export const familyBySlug = (slug: string): Family => {
-  const family = families.find((f) => f.slug === slug);
-  if (!family) throw new Error(`Familia ${slug} no existe`);
-  return family;
-};
+export const findFamily = (slug: string): Family | undefined => state.families.find((f) => f.slug === slug);
 
 export const inFilter = (key: FilterKey) =>
-  families.filter((f) => {
+  state.families.filter((f) => {
     if (key === "religioso") return f.religious;
     if (key === "kids") return f.kids;
     if (key === "regalos") return f.gift;
     return f.section === key;
   });
 
-export const coverOf = (family: Family) => byId(family.cover).image;
+export const isAvailable = (product: Product | undefined) => !!product && product.available !== false;
+
+export const coverOf = (family: Family) => (state.products.get(family.cover) ?? state.products.get(family.variants[0]?.id))?.image ?? "";
 
 export const minPrice = (family: Family) =>
-  Math.min(...family.variants.map((v) => byId(v.id).price));
+  Math.min(...family.variants.map((v) => state.products.get(v.id)?.price ?? Infinity));
+
+export const familyAvailable = (family: Family) => family.variants.some((v) => isAvailable(state.products.get(v.id)));
 
 export const sectionLabel: Record<Family["section"], string> = {
   velas: "Velas",
@@ -76,6 +140,8 @@ export const formatCOP = (value: number) =>
     currency: "COP",
     maximumFractionDigits: 0,
   }).format(value);
+
+// ------------------------------------------------------------------ WhatsApp
 
 /** Línea de WhatsApp de Juvatí (la misma que aparece en su sitio actual). */
 export const WHATSAPP_NUMBER = "573018914590";

@@ -1,26 +1,47 @@
 import { useEffect, useRef, useState } from "react";
-import { byId, coverOf, formatCOP, minPrice, quoteMessage, sectionLabel, whatsappLink } from "../catalog";
+import { useCart } from "../cart";
+import {
+  byId,
+  coverOf,
+  familyAvailable,
+  formatCOP,
+  isAvailable,
+  minPrice,
+  quoteMessage,
+  sectionLabel,
+  useCatalog,
+  whatsappLink,
+} from "../catalog";
 import type { Family } from "../types";
 
 /** Ficha del catálogo. Al pasar el cursor sube una barra con la acción directa, como en Earl of East. */
 export function FamilyCard({ family, onOpen }: { family: Family; onOpen: (family: Family) => void }) {
+  useCatalog();
+  const { add } = useCart();
   const count = family.variants.length;
   const single = count === 1;
+  const soldOut = !familyAvailable(family);
   return (
     <article className="fcard">
       <div className="fcard__media" onClick={() => onOpen(family)}>
         <img src={coverOf(family)} alt="" loading="lazy" />
-        {!single && <span className="fcard__tag">{count} modelos</span>}
+        {soldOut ? (
+          <span className="fcard__tag">Agotado</span>
+        ) : (
+          !single && <span className="fcard__tag">{count} modelos</span>
+        )}
         {single ? (
-          <a
+          <button
+            type="button"
             className="fcard__cta"
-            href={whatsappLink(quoteMessage(family, family.variants[0].id))}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => event.stopPropagation()}
+            disabled={soldOut}
+            onClick={(event) => {
+              event.stopPropagation();
+              add(family.variants[0].id);
+            }}
           >
-            Cotizar por WhatsApp
-          </a>
+            {soldOut ? "Agotado" : "Agregar al carrito"}
+          </button>
         ) : (
           <button type="button" className="fcard__cta" onClick={() => onOpen(family)}>
             Ver {count} modelos
@@ -36,8 +57,10 @@ export function FamilyCard({ family, onOpen }: { family: Family; onOpen: (family
   );
 }
 
-/** Detalle de una familia: foto grande, modelos y botón directo a WhatsApp. */
+/** Detalle de una familia: foto grande, modelos, carrito y botón directo a WhatsApp. */
 export function FamilyDialog({ family, onClose }: { family: Family | null; onClose: () => void }) {
+  useCatalog();
+  const { add } = useCart();
   const ref = useRef<HTMLDialogElement>(null);
   const [variantId, setVariantId] = useState(0);
 
@@ -45,7 +68,8 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
     const dialog = ref.current;
     if (!dialog) return;
     if (family) {
-      setVariantId(family.variants[0].id);
+      const first = family.variants.find((v) => isAvailable(byId(v.id))) ?? family.variants[0];
+      setVariantId(first.id);
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) {
       dialog.close();
@@ -54,6 +78,7 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
 
   const product = family && variantId ? byId(variantId) : null;
   const multiple = (family?.variants.length ?? 0) > 1;
+  const available = isAvailable(product ?? undefined);
 
   return (
     <dialog
@@ -73,7 +98,14 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
               Cerrar
             </button>
             <h2>{family.name}</h2>
-            <p className="fdialog__price">{formatCOP(product.price)}</p>
+            <p className="fdialog__price">
+              {formatCOP(product.price)}
+              {!available && <span className="fdialog__soldout"> · Agotado</span>}
+              {available && typeof product.stock === "number" && product.stock <= 5 && (
+                <span className="fdialog__few"> · {product.stock === 1 ? "Queda 1 unidad" : `Quedan ${product.stock} unidades`}</span>
+              )}
+            </p>
+            {family.description && <p className="fdialog__desc">{family.description}</p>}
             {multiple && (
               <ul className="fdialog__variants" aria-label="Modelos">
                 {family.variants.map((variant) => {
@@ -95,13 +127,24 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
               </ul>
             )}
             <p className="fdialog__note">Pedidos mayoristas desde 24 unidades. Te confirmamos el valor final por WhatsApp.</p>
-            <a
+            <button
+              type="button"
               className="btn btn--plum"
+              disabled={!available}
+              onClick={() => {
+                onClose();
+                add(product.id);
+              }}
+            >
+              {available ? "Agregar al carrito" : "Agotado"}
+            </button>
+            <a
+              className="fdialog__alt"
               href={whatsappLink(quoteMessage(family, variantId))}
               target="_blank"
               rel="noreferrer"
             >
-              Cotizar por WhatsApp
+              Cotizar solo este por WhatsApp
             </a>
           </div>
         </div>

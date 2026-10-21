@@ -1,32 +1,32 @@
-import { coverOf, familyBySlug } from "../catalog";
+import { coverOf, findFamily, useCatalog } from "../catalog";
 import { about, WHATSAPP_URL } from "../content";
 import { aboutVideoId, siteImages, youtubeEmbed } from "../media";
 
-const processPhotos = [
-  {
-    src: siteImages.working,
-    alt: "Valeria armando una pieza en su mesa de trabajo",
-    caption: "Valeria armando una pieza en su mesa de trabajo.",
-  },
-  {
-    src: siteImages.workbench,
-    alt: "Mesa de trabajo con pinturas, pinceles y figuras",
-    caption: "Pinturas, pinceles y figuras en proceso.",
-  },
-  {
-    src: coverOf(familyBySlug("velas-cristal")),
-    alt: "Velas cristal",
-    caption: "Velas cristal.",
-  },
-  {
-    src: coverOf(familyBySlug("pulseras")),
-    alt: "Pulseras",
-    caption: "Pulseras.",
-  },
-];
+const photosFor = () => {
+  const photo = (slug: string, caption: string) => {
+    const family = findFamily(slug);
+    return family ? [{ src: coverOf(family), alt: caption.replace(/\.$/, ""), caption }] : [];
+  };
+  return [
+    {
+      src: siteImages.working,
+      alt: "Valeria armando una pieza en su mesa de trabajo",
+      caption: "Valeria armando una pieza en su mesa de trabajo.",
+    },
+    {
+      src: siteImages.workbench,
+      alt: "Mesa de trabajo con pinturas, pinceles y figuras",
+      caption: "Pinturas, pinceles y figuras en proceso.",
+    },
+    ...photo("velas-cristal", "Velas cristal."),
+    ...photo("pulseras", "Pulseras."),
+  ];
+};
 
 export default function About() {
+  useCatalog();
   const { workshop } = about;
+  const processPhotos = photosFor();
   return (
     <>
       <section className="about-hero">
@@ -74,12 +74,17 @@ export default function About() {
         <h2>{about.mission.title}</h2>
         <p className="about-pillars__lead">{about.mission.body}</p>
         <ul>
-          {about.words.map((word) => (
-            <li key={word.label}>
-              <img src={coverOf(familyBySlug(word.family))} alt="" loading="lazy" />
-              <h3>{word.label}</h3>
-            </li>
-          ))}
+          {about.words.flatMap((word) => {
+            const family = findFamily(word.family);
+            return family
+              ? [
+                  <li key={word.label}>
+                    <img src={coverOf(family)} alt="" loading="lazy" />
+                    <h3>{word.label}</h3>
+                  </li>,
+                ]
+              : [];
+          })}
         </ul>
         <p className="about-pillars__note">{about.wordsNote}</p>
       </section>

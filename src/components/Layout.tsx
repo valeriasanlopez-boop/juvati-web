@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { coverOf, familyBySlug, filters, inFilter } from "../catalog";
+import { useCart, CartDrawer } from "../cart";
+import { coverOf, filters, inFilter, useCatalog } from "../catalog";
 import type { FilterKey } from "../catalog";
 import { announcements, contact, WHATSAPP_URL } from "../content";
 
@@ -22,6 +23,7 @@ function Chevron() {
 
 /** Panel del menú "Catálogo": lista a la izquierda, rejilla de fichas a la derecha que cambia al pasar el cursor. */
 function Mega({ onNavigate }: { onNavigate: () => void }) {
+  useCatalog();
   const [active, setActive] = useState<FilterKey>("velas");
   const tiles = inFilter(active);
 
@@ -52,7 +54,7 @@ function Mega({ onNavigate }: { onNavigate: () => void }) {
           <li key={family.slug}>
             <Link to={`/catalogo?cat=${active}&ver=${family.slug}`} onClick={onNavigate}>
               <span className="mega__image">
-                <img src={coverOf(familyBySlug(family.slug))} alt="" loading="lazy" />
+                <img src={coverOf(family)} alt="" loading="lazy" />
               </span>
               <span className="mega__label">{family.name}</span>
             </Link>
@@ -64,6 +66,7 @@ function Mega({ onNavigate }: { onNavigate: () => void }) {
 }
 
 function SiteHeader({ isHome }: { isHome: boolean }) {
+  const { count, setOpen: openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -142,9 +145,12 @@ function SiteHeader({ isHome }: { isHome: boolean }) {
           </nav>
           <Wordmark />
           <div className="header__meta">
-            <a className="header__link" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+            <a className="header__link header__wa" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
               WhatsApp
             </a>
+            <button type="button" className="header__link header__cart" onClick={() => openCart(true)}>
+              Carrito ({count})
+            </button>
           </div>
         </div>
         <div className="mega" aria-hidden={!menuOpen} onMouseEnter={open} data-open={menuOpen}>
@@ -297,6 +303,7 @@ export function Layout() {
       </main>
       <Footer />
       <FloatingWhatsApp />
+      <CartDrawer />
     </div>
   );
 }

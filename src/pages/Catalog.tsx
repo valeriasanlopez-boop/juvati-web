@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  familyBySlug,
+  allFamilies,
   filters,
+  findFamily,
   inFilter,
   isFilterKey,
   minPrice,
   priceBands,
   sortFamilies,
   sortOptions,
+  useCatalog,
 } from "../catalog";
 import type { SortKey } from "../catalog";
 import { FamilyCard, FamilyDialog } from "../components/Family";
-import { families } from "../families";
 import type { Family } from "../types";
 
 function Select({
@@ -37,6 +38,7 @@ function Select({
 }
 
 export default function Catalog() {
+  const version = useCatalog();
   const [params, setParams] = useSearchParams();
   const cat = params.get("cat");
   const price = params.get("precio") ?? "";
@@ -46,8 +48,9 @@ export default function Catalog() {
   // Enlaces del menú: /catalogo?cat=velas&ver=velas-cristal abre la ficha directamente.
   const ver = params.get("ver");
   useEffect(() => {
-    if (ver && families.some((f) => f.slug === ver)) setOpen(familyBySlug(ver));
-  }, [ver]);
+    const target = ver ? findFamily(ver) : undefined;
+    if (target) setOpen(target);
+  }, [ver, version]);
 
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -58,11 +61,11 @@ export default function Catalog() {
   };
 
   const visible = useMemo(() => {
-    let list = isFilterKey(cat) ? inFilter(cat) : families;
+    let list = isFilterKey(cat) ? inFilter(cat) : allFamilies();
     const band = priceBands.find((b) => b.key === price);
     if (band) list = list.filter((f) => band.test(minPrice(f)));
     return sortFamilies(list, sort);
-  }, [cat, price, sort]);
+  }, [cat, price, sort, version]);
 
   const close = () => {
     setOpen(null);

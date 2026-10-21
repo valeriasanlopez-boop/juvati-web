@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { coverOf, familyBySlug, filters } from "../catalog";
+import { coverOf, filters, findFamily, useCatalog } from "../catalog";
 import { videos } from "../media";
 import type { Family } from "../types";
 import { FamilyCard } from "./Family";
@@ -77,11 +77,14 @@ export function FamilyRail({
   slugs: string[];
   onOpen: (family: Family) => void;
 }) {
+  useCatalog();
+  const shown = slugs.flatMap((slug) => findFamily(slug) ?? []);
+  if (shown.length === 0) return null;
   return (
     <Rail title={title}>
-      {slugs.map((slug) => (
-        <li key={slug}>
-          <FamilyCard family={familyBySlug(slug)} onOpen={onOpen} />
+      {shown.map((family) => (
+        <li key={family.slug}>
+          <FamilyCard family={family} onOpen={onOpen} />
         </li>
       ))}
     </Rail>
@@ -90,13 +93,18 @@ export function FamilyRail({
 
 /** Entradas por categoría: foto apaisada con el nombre debajo (referencia: "Shop by product"). */
 export function CategoryTiles() {
+  useCatalog();
+  const shown = filters.flatMap((filter) => {
+    const family = findFamily(filter.cover);
+    return family ? [{ filter, family }] : [];
+  });
   return (
     <Rail title="Compra por categoría" className="rail--tiles">
-      {filters.map((filter) => (
+      {shown.map(({ filter, family }) => (
         <li key={filter.key}>
           <Link className="tile-link" to={`/catalogo?cat=${filter.key}`}>
             <span className="tile-link__image">
-              <img src={coverOf(familyBySlug(filter.cover))} alt="" loading="lazy" />
+              <img src={coverOf(family)} alt="" loading="lazy" />
             </span>
             <span className="tile-link__label">{filter.label}</span>
           </Link>
