@@ -1,5 +1,5 @@
 // Contenido tomado de https://juvati.odoo.com/about-us
-export const WHATSAPP_URL = "https://wa.me/message/Y5EPXDPA35RUB1";
+export const WHATSAPP_URL = `https://wa.me/573018914590?text=${encodeURIComponent("Hola Juvatí, vi su página y quisiera más información.")}`;
 
 // Imagen temporal servida desde el sitio actual de Juvatí. Reemplazar por fotografía propia.
 export const HERO_IMAGE = "https://juvati.odoo.com/web/image/2784-1eb42483/11.png";

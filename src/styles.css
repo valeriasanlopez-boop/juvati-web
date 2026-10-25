@@ -1805,29 +1805,44 @@ button {
 
 .qty {
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
+  height: 38px;
   margin-top: 8px;
   border: 1px solid var(--line);
+  background: var(--white);
 }
 
-.qty button {
-  width: 30px;
-  height: 30px;
+.qty > button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
   border: 0;
   background: none;
-  font-size: 16px;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1;
   cursor: pointer;
 }
 
-.qty button:disabled {
+.qty > button:hover:not(:disabled) {
+  background: var(--cream);
+}
+
+.qty > button:disabled {
   opacity: 0.3;
   cursor: default;
 }
 
-.qty span {
-  min-width: 28px;
-  text-align: center;
-  font-size: 14px;
+.qty .qty__num {
+  width: auto;
+  min-width: 44px;
+  padding: 0 6px;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
 }
 
 .drawer__foot {
@@ -1882,4 +1897,248 @@ button {
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink);
+}
+
+/* ---- mayoristas: un clic a WhatsApp con el mensaje listo */
+.quickchat__lead {
+  max-width: 56ch;
+  margin: 0 auto 28px;
+  text-align: center;
+  color: var(--ink);
+}
+.quickchat__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.quickchat__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px;
+  border: 1px solid var(--plum);
+  color: var(--plum);
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.quickchat__card b {
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+.quickchat__card span {
+  color: var(--ink);
+}
+.quickchat__card em {
+  margin-top: 10px;
+  font-style: normal;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.quickchat__card:hover {
+  background: var(--plum);
+  color: var(--cream);
+}
+.quickchat__card:hover span {
+  color: var(--cream);
+}
+
+/* ---- ficha: confirmación al agregar sin cerrar */
+.fdialog__variants li {
+  position: relative;
+}
+.fdialog__badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--ember);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 600;
+  animation: fd-pop 0.35s ease;
+}
+.fdialog__add {
+  transition: background 0.25s ease, transform 0.15s ease;
+}
+.fdialog__add.is-added {
+  background: #2f5d3a;
+  animation: fd-pop 0.35s ease;
+}
+.fdialog__status {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.fdialog__cartlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--plum);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@keyframes fd-pop {
+  0% { transform: scale(0.85); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fdialog__badge,
+  .fdialog__add.is-added {
+    animation: none;
+  }
+}
+
+/* ---- ficha: cantidad al lado del botón; carrito: papelera */
+.fdialog__buy {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.fdialog__buy .fdialog__add {
+  flex: 1;
+}
+.fdialog__buy .qty {
+  height: auto;
+  margin-top: 0;
+}
+.qty .qty__trash {
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+}
+.qty .qty__trash:hover:not(:disabled) {
+  background: none;
+  color: #a3261f;
+}
+
+/* carrito: nombre, cantidad y subtotal alineados */
+.drawer__lines li {
+  align-items: start;
+}
+.drawer__name,
+.drawer__sub {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.drawer__price {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.drawer__sub {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* teclado numérico */
+.keypad {
+  width: min(300px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 18px 50px rgb(49 18 17 / 0.28);
+}
+.keypad::backdrop {
+  background: rgb(49 18 17 / 0.45);
+}
+.keypad__box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+.keypad__title {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.keypad__display {
+  display: block;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--plum);
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--plum);
+}
+.keypad__hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.keypad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.keypad__grid button {
+  height: 52px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--plum);
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.keypad__grid button:hover {
+  background: var(--cream);
+}
+.keypad__grid .is-ok {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: var(--white);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+}
+.keypad__grid .is-back {
+  font-size: 1rem;
+}
+
+/* ---- tarjetas del catálogo: proporción fija y textos alineados */
+.fcard {
+  gap: 16px;
+}
+.fcard__media {
+  flex: none;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+}
+.fcard__media img {
+  position: absolute;
+  inset: 0;
+}
+.fcard__cta {
+  width: calc(100% - 24px);
+}
+.fcard__info {
+  gap: 5px;
+}
+.fcard__section {
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.fcard__name {
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--plum);
+}
+.fcard__price {
+  font-size: 13.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }

@@ -1,3 +1,4 @@
+import { QtyField } from "./components/QtyField";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { ApiError, apiEnabled, createOrder } from "./api";
@@ -12,7 +13,8 @@ interface CartValue {
   count: number;
   open: boolean;
   setOpen: (open: boolean) => void;
-  add: (id: number) => void;
+  /** Suma una unidad. Por defecto abre el carrito; con `openCart` en false solo suma. */
+  add: (id: number, openCart?: boolean, qty?: number) => void;
   setQty: (id: number, qty: number) => void;
   clear: () => void;
 }
@@ -47,9 +49,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines]);
 
-  const add = useCallback((id: number) => {
-    setLines((current) => ({ ...current, [id]: Math.min((current[id] ?? 0) + 1, maxFor(id)) }));
-    setOpen(true);
+  const add = useCallback((id: number, openCart = true, qty = 1) => {
+    setLines((current) => ({ ...current, [id]: Math.min((current[id] ?? 0) + Math.max(1, qty), maxFor(id)) }));
+    if (openCart) setOpen(true);
   }, []);
 
   const setQty = useCallback((id: number, qty: number) => {
@@ -191,20 +193,19 @@ export function CartDrawer() {
                     <p className="drawer__price">
                       {line.unavailable ? "Agotado" : `${formatCOP(line.price)} c/u`}
                     </p>
-                    <div className="qty">
-                      <button type="button" onClick={() => setQty(line.id, line.qty - 1)} aria-label="Quitar una unidad">
-                        −
+                    <QtyField
+                      value={line.qty}
+                      onChange={(n) => setQty(line.id, n)}
+                      min={1}
+                      max={typeof line.stock === "number" ? Math.max(1, line.stock) : 9999}
+                      label={`Cantidad de ${line.name}`}
+                    >
+                      <button type="button" className="qty__trash" onClick={() => setQty(line.id, 0)} aria-label={`Quitar ${line.name} del carrito`} title="Quitar del carrito">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                        </svg>
                       </button>
-                      <span>{line.qty}</span>
-                      <button
-                        type="button"
-                        onClick={() => setQty(line.id, line.qty + 1)}
-                        aria-label="Agregar una unidad"
-                        disabled={typeof line.stock === "number" && line.qty >= line.stock}
-                      >
-                        +
-                      </button>
-                    </div>
+                    </QtyField>
                   </div>
                   <p className="drawer__sub">{formatCOP(line.price * line.qty)}</p>
                 </li>

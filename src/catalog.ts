@@ -154,3 +154,10 @@ export const quoteMessage = (family: Family, variantId: number) => {
   const detail = family.variants.length > 1 && variant ? `${family.name}, ${variant.label}` : family.name;
   return `Hola Juvatí, quiero cotizar: ${detail}. ¿Me comparten disponibilidad y precio por mayor?`;
 };
+
+/** Mensajes de arranque para la página de mayoristas: un clic y el chat ya trae el contexto. */
+export const wholesaleMessages = {
+  catalog: "Hola Juvatí, soy un mayorista y quiero surtir mi tienda con productos de tu catálogo. ¿Me compartes el catálogo y los precios por mayor?",
+  custom: "Hola Juvatí, soy un mayorista y quiero desarrollar una colección propia con ustedes. ¿Me cuentan cómo es el proceso y los mínimos?",
+  general: "Hola Juvatí, soy un mayorista interesado en tus productos. Quisiera más información para hacer un pedido.",
+} as const;

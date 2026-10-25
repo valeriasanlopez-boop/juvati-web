@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "../cart";
+import { QtyField } from "./QtyField";
 import {
   byId,
   coverOf,
@@ -60,8 +61,10 @@ export function FamilyCard({ family, onOpen }: { family: Family; onOpen: (family
 /** Detalle de una familia: foto grande, modelos, carrito y botón directo a WhatsApp. */
 export function FamilyDialog({ family, onClose }: { family: Family | null; onClose: () => void }) {
   useCatalog();
-  const { add } = useCart();
+  const { add, lines, count, setOpen } = useCart();
   const ref = useRef<HTMLDialogElement>(null);
+  const [added, setAdded] = useState(0);
+  const [qty, setQty] = useState(1);
   const [variantId, setVariantId] = useState(0);
   const [shot, setShot] = useState(0);
 
@@ -77,10 +80,21 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
     }
   }, [family]);
 
-  useEffect(() => setShot(0), [variantId, family]);
+  useEffect(() => {
+    setShot(0);
+    setQty(1);
+  }, [variantId, family]);
+  useEffect(() => {
+    if (!added) return;
+    const timer = window.setTimeout(() => setAdded(0), 1600);
+    return () => window.clearTimeout(timer);
+  }, [added]);
+  useEffect(() => setAdded(0), [family]);
+  const inCart = variantId ? (lines[variantId] ?? 0) : 0;
 
   const product = family && variantId ? byId(variantId) : null;
   const photos = product ? [product.image, ...(product.images ?? [])].filter(Boolean) : [];
+  const stockLeft = typeof product?.stock === "number" ? Math.max(0, product.stock - inCart) : 9999;
   const multiple = (family?.variants.length ?? 0) > 1;
   const available = isAvailable(product ?? undefined);
 
@@ -135,6 +149,7 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
                       >
                         <img src={item.image} alt="" loading="lazy" />
                         <span>{variant.label}</span>
+                        {(lines[variant.id] ?? 0) > 0 && <b className="fdialog__badge" key={lines[variant.id]}>{lines[variant.id]}</b>}
                       </button>
                     </li>
                   );
@@ -142,17 +157,43 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
               </ul>
             )}
             <p className="fdialog__note">Pedidos mayoristas desde 24 unidades. Te confirmamos el valor final por WhatsApp.</p>
-            <button
-              type="button"
-              className="btn btn--plum"
-              disabled={!available}
-              onClick={() => {
-                onClose();
-                add(product.id);
-              }}
-            >
-              {available ? "Agregar al carrito" : "Agotado"}
-            </button>
+            <div className="fdialog__buy">
+              <QtyField
+                className="fdialog__stepper"
+                value={qty}
+                onChange={setQty}
+                onConfirm={(n) => {
+                  if (!available || stockLeft <= 0) return;
+                  add(product.id, false, n);
+                  setAdded(Date.now());
+                  setQty(1);
+                }}
+                min={1}
+                max={Math.max(1, stockLeft)}
+              />
+              <button
+                type="button"
+                className={`btn btn--plum fdialog__add${added ? " is-added" : ""}`}
+                disabled={!available || stockLeft <= 0}
+                onClick={() => {
+                  add(product.id, false, qty);
+                  setQty(1);
+                  setAdded(Date.now());
+                }}
+              >
+                {!available || stockLeft <= 0 ? (available ? "Ya llevas todo el stock" : "Agotado") : added ? "✓ Añadido al carrito" : inCart > 0 ? "Agregar otro" : "Agregar al carrito"}
+              </button>
+            </div>
+            <p className="fdialog__status" role="status" aria-live="polite">
+              {count > 0 && (
+                <>
+                  {inCart > 0 && <span>Llevas {inCart} de este modelo · </span>}
+                  <button type="button" className="fdialog__cartlink" onClick={() => { onClose(); setOpen(true); }}>
+                    Ver carrito ({count})
+                  </button>
+                </>
+              )}
+            </p>
             <a
               className="fdialog__alt"
               href={whatsappLink(quoteMessage(family, variantId))}

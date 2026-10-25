@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
-import { benefits, cta, paths, policies, process, WHATSAPP_URL } from "../content";
+import { whatsappLink, wholesaleMessages } from "../catalog";
+import { benefits, cta, paths, policies, process } from "../content";
+
+const DEFAULT_LINK = whatsappLink(wholesaleMessages.general);
 
 function Paths() {
   const { catalog, custom } = paths;
@@ -162,12 +165,35 @@ function Policies() {
   );
 }
 
+function QuickChat() {
+  const options = [
+    { title: "Quiero surtir mi tienda", body: "Con productos de nuestro catálogo.", message: wholesaleMessages.catalog },
+    { title: "Quiero una colección propia", body: "Diseñada contigo, de la idea a la entrega.", message: wholesaleMessages.custom },
+    { title: "Tengo una pregunta", body: "Mínimos, envíos, tiempos o precios.", message: wholesaleMessages.general },
+  ];
+  return (
+    <section className="section quickchat" id="escribenos">
+      <h2 className="section__title">Escríbenos con un clic</h2>
+      <p className="quickchat__lead">Elige lo que te describe y WhatsApp se abre con el mensaje ya escrito. Solo tienes que enviarlo.</p>
+      <div className="quickchat__grid">
+        {options.map((option) => (
+          <a key={option.title} className="quickchat__card" href={whatsappLink(option.message)} target="_blank" rel="noreferrer">
+            <b>{option.title}</b>
+            <span>{option.body}</span>
+            <em>Abrir WhatsApp →</em>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Cta() {
   return (
     <section className="cta">
       <h2>{cta.title}</h2>
       <p>{cta.body}</p>
-      <a className="btn btn--sand" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+      <a className="btn btn--sand" href={DEFAULT_LINK} target="_blank" rel="noreferrer">
         {cta.button}
       </a>
     </section>
@@ -183,10 +209,11 @@ export default function Wholesale() {
           Surte tu tienda con nuestro catálogo o desarrolla una colección exclusiva. Te acompañamos desde la idea hasta la
           entrega.
         </p>
-        <a className="btn btn--sand" href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+        <a className="btn btn--sand" href={DEFAULT_LINK} target="_blank" rel="noreferrer">
           Línea WhatsApp
         </a>
       </section>
+      <QuickChat />
       <Paths />
       <Process />
       <Benefits />
