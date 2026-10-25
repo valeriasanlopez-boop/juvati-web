@@ -35,7 +35,7 @@ const matches = (p: AdminProduct, status: StatusFilter) => {
 function downloadCsv(rows: AdminProduct[], families: AdminFamily[]) {
   const familyName = (slug: string | null) => families.find((f) => f.slug === slug)?.name ?? "";
   const status: Record<string, string> = { untracked: "Sin control", ok: "En stock", low: "Pocas unidades", out: "Agotado" };
-  const head = ["Código", "Producto", "Modelo", "Familia", "Precio", "Existencias", "Estado", "Visible", "Código interno"];
+  const head = ["Código", "Producto", "Modelo", "Colección", "Precio", "Existencias", "Estado", "Visible", "Código interno"];
   const lines = rows.map((p) =>
     [p.id, p.name, p.variant_label, familyName(p.family), p.price, p.stock ?? "", status[p.stock_status], p.active ? "sí" : "no", p.sku]
       .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
@@ -166,8 +166,8 @@ export default function Products({ initial }: { initial: { status?: string; fami
 
       <div className="adm-toolbar">
         <input type="search" placeholder="Buscar por nombre, modelo o código" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar producto" />
-        <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label="Familia">
-          <option value="">Todas las familias</option>
+        <select value={family} onChange={(event) => setFamily(event.target.value)} aria-label="Colección">
+          <option value="">Todas las colecciones</option>
           {famList.map((f) => (
             <option key={f.slug} value={f.slug}>
               {f.name}
@@ -214,7 +214,7 @@ export default function Products({ initial }: { initial: { status?: string; fami
                   <input type="checkbox" checked={allShownSelected} onChange={toggleAll} aria-label="Seleccionar todos los que se ven" />
                 </th>
                 <th>Producto</th>
-                <th>Familia</th>
+                <th>Colección</th>
                 <th className="is-num">Precio</th>
                 <th>Existencias</th>
                 <th>En la tienda</th>
@@ -227,7 +227,7 @@ export default function Products({ initial }: { initial: { status?: string; fami
                   <td className="adm-col-check">
                     <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggleOne(p.id)} aria-label={`Seleccionar ${p.name}`} />
                   </td>
-                  <td>
+                  <td className="adm-col-prod">
                     <button type="button" className="adm-prod" onClick={() => setEditing(p)}>
                       <Thumb src={p.image} size={52} />
                       <span>
@@ -236,9 +236,9 @@ export default function Products({ initial }: { initial: { status?: string; fami
                       </span>
                     </button>
                   </td>
-                  <td>{familyName(p.family)}</td>
-                  <td className="is-num">{formatCOP(p.price)}</td>
-                  <td>
+                  <td data-label="Colección">{familyName(p.family)}</td>
+                  <td className="is-num" data-label="Precio">{formatCOP(p.price)}</td>
+                  <td data-label="Existencias">
                     <div className="adm-stockcell">
                       <StockPill status={p.stock_status} stock={null} />
                       {p.stock !== null ? (
@@ -252,12 +252,12 @@ export default function Products({ initial }: { initial: { status?: string; fami
                       )}
                     </div>
                   </td>
-                  <td>
+                  <td data-label="En la tienda">
                     <button type="button" className={`adm-visibility${p.active ? " is-on" : ""}`} onClick={() => toggleActive(p)} aria-pressed={p.active} title={p.active ? "Clic para ocultarlo" : "Clic para publicarlo"}>
                       {p.active ? "Visible" : "Oculto"}
                     </button>
                   </td>
-                  <td>
+                  <td className="adm-col-edit">
                     <button type="button" className="adm-btn is-small" onClick={() => setEditing(p)}>Editar</button>
                   </td>
                 </tr>

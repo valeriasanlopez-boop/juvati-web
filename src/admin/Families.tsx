@@ -46,7 +46,7 @@ function FamilyEditor({
 
   async function save() {
     if (form.name.trim().length < 2) {
-      setError("Escribe el nombre de la familia (mínimo 2 letras).");
+      setError("Escribe el nombre de la colección (mínimo 2 letras).");
       return;
     }
     setError("");
@@ -66,8 +66,8 @@ function FamilyEditor({
 
   async function remove() {
     const ok = await confirm({
-      title: `Eliminar la familia «${family!.name}»`,
-      body: <p>La familia está vacía, así que no se pierde ningún producto. No se puede deshacer.</p>,
+      title: `Eliminar la colección «${family!.name}»`,
+      body: <p>La colección está vacía, así que no se pierde ningún producto. No se puede deshacer.</p>,
       confirmLabel: "Eliminar familia",
       danger: true,
     });
@@ -82,7 +82,7 @@ function FamilyEditor({
   return (
     <Drawer
       title={isNew ? "Nueva familia" : family!.name}
-      subtitle="Una familia agrupa productos parecidos en una sola ficha de la tienda."
+      subtitle="Una colección agrupa productos parecidos en una sola ficha de la tienda."
       onClose={close}
       footer={
         <>
@@ -122,9 +122,9 @@ function FamilyEditor({
       {!isNew && (
         <section className="adm-section">
           <h3>Portada</h3>
-          <p className="adm-help">La foto que representa a la familia en el catálogo y en el menú.</p>
+          <p className="adm-help">La foto que representa a la colección en el catálogo y en el menú.</p>
           {members.length === 0 ? (
-            <p className="adm-callout">Esta familia no tiene productos. Agrégale uno para elegir portada.</p>
+            <p className="adm-callout">Esta colección no tiene productos. Agrégale uno para elegir portada.</p>
           ) : (
             <div className="adm-covers">
               {members.map((p) => (
@@ -136,10 +136,10 @@ function FamilyEditor({
             </div>
           )}
           <div className="adm-toggle">
-            <Switch checked={form.active} onChange={(value) => set("active", value)} label="Mostrar la familia en la tienda" />
+            <Switch checked={form.active} onChange={(value) => set("active", value)} label="Mostrar la colección en la tienda" />
             <div>
               <strong>{form.active ? "Visible en la tienda" : "Oculta de la tienda"}</strong>
-              <p className="adm-help">Oculta, toda la familia desaparece del catálogo sin borrar sus productos.</p>
+              <p className="adm-help">Oculta, toda la colección desaparece del catálogo sin borrar sus productos.</p>
             </div>
           </div>
           <div className="adm-row">
@@ -147,10 +147,10 @@ function FamilyEditor({
               Ver sus {members.length} productos
             </button>
             {members.length === 0 && (
-              <button type="button" className="adm-btn is-danger-outline" onClick={remove}>Eliminar familia…</button>
+              <button type="button" className="adm-btn is-danger-outline" onClick={remove}>Eliminar colección…</button>
             )}
           </div>
-          {members.length > 0 && <p className="adm-help">Para eliminar una familia primero vacíala: muévela o elimina sus productos.</p>}
+          {members.length > 0 && <p className="adm-help">Para eliminar una colección primero vacíala: muévela o elimina sus productos.</p>}
         </section>
       )}
     </Drawer>
@@ -190,44 +190,67 @@ export default function Families() {
     <section>
       <header className="adm-pagehead">
         <div>
-          <h1>Familias</h1>
-          <p className="adm-help">Cada familia es una ficha de la tienda. El orden de abajo es el orden en que se muestran.</p>
+          <h1>Colecciones</h1>
+          <p className="adm-help">Una colección reúne productos parecidos (modelos o tamaños) en una sola tarjeta de la tienda. El cliente la abre y elige el modelo que quiere.</p>
         </div>
-        <button type="button" className="adm-btn is-primary" onClick={() => setEditing("new")}>+ Nueva familia</button>
+        <button type="button" className="adm-btn is-primary" onClick={() => setEditing("new")}>+ Nueva colección</button>
       </header>
+
+      <p className="adm-callout adm-colhint">
+        <b>Ejemplo:</b> la colección «Alas en yeso» reúne los productos <i>Alas</i>, <i>Alas grandes</i> y <i>Mini alitas</i>. En la tienda se ve una sola tarjeta, «Alas en yeso», con tres modelos.
+      </p>
 
       {families.loading && !families.data ? (
         <p className="adm-help">Cargando…</p>
       ) : list.length === 0 ? (
-        <Empty title="Todavía no hay familias">Crea la primera con «Nueva familia».</Empty>
+        <Empty title="Todavía no hay colecciones">Crea la primera con «Nueva colección».</Empty>
       ) : (
-        <ol className="adm-famlist">
-          {list.map((f, index) => (
-            <li key={f.slug} className={f.active && (f.product_count ?? 0) > 0 ? "" : "is-muted"}>
-              <span className="adm-arrows">
-                <button type="button" onClick={() => move(index, -1)} disabled={moving || index === 0} aria-label={`Subir ${f.name}`}>↑</button>
-                <button type="button" onClick={() => move(index, 1)} disabled={moving || index === list.length - 1} aria-label={`Bajar ${f.name}`}>↓</button>
-              </span>
-              <Thumb src={cover(f)} size={56} />
-              <div className="adm-famlist__main">
-                <b>{f.name}</b>
-                <small>
-                  {SECTIONS.find((s) => s.key === f.section)?.label}
-                  {f.religious && " · Religioso"}
-                  {f.kids && " · Pequeños"}
-                  {f.gift && " · Regalos"}
-                </small>
-                {(f.product_count ?? 0) === 0 && <small className="adm-warn">Sin productos: no se muestra en la tienda</small>}
-                {!f.active && <small className="adm-warn">Oculta de la tienda</small>}
-              </div>
-              <button type="button" className="adm-link" onClick={() => go("productos", { familia: f.slug })}>
-                {f.product_count ?? 0} producto{(f.product_count ?? 0) === 1 ? "" : "s"}
-              </button>
-              <Switch checked={f.active} onChange={() => toggle(f, "active")} label={`Mostrar ${f.name} en la tienda`} />
-              <button type="button" className="adm-btn is-small" onClick={() => setEditing(f)}>Editar</button>
-            </li>
-          ))}
-        </ol>
+        <>
+          <p className="adm-help">{list.length} colecciones · Usa las flechas para cambiar el orden en que aparecen en la tienda.</p>
+          <ol className="adm-collections">
+            {list.map((f, index) => {
+              const items = prods.filter((p) => p.family === f.slug);
+              const count = f.product_count ?? items.length;
+              const hidden = !f.active || count === 0;
+              return (
+                <li key={f.slug} className={`adm-collection${hidden ? " is-muted" : ""}`}>
+                  <button type="button" className="adm-collection__cover" onClick={() => setEditing(f)} aria-label={`Editar ${f.name}`}>
+                    {cover(f) ? <img src={cover(f)} alt="" loading="lazy" /> : <span>Sin portada</span>}
+                    <em>{SECTIONS.find((s) => s.key === f.section)?.label}</em>
+                  </button>
+                  <div className="adm-collection__body">
+                    <b>{f.name}</b>
+                    <small>
+                      {count} producto{count === 1 ? "" : "s"}
+                      {f.religious && " · Religioso"}
+                      {f.kids && " · Pequeños"}
+                      {f.gift && " · Regalos"}
+                    </small>
+                    {items.length > 0 && (
+                      <span className="adm-collection__strip" aria-hidden>
+                        {items.slice(0, 5).map((p) => (
+                          <Thumb key={p.id} src={p.image} size={30} />
+                        ))}
+                        {items.length > 5 && <i>+{items.length - 5}</i>}
+                      </span>
+                    )}
+                    {count === 0 && <small className="adm-warn">Sin productos: no se muestra en la tienda</small>}
+                    {!f.active && <small className="adm-warn">Oculta de la tienda</small>}
+                  </div>
+                  <div className="adm-collection__foot">
+                    <span className="adm-arrows">
+                      <button type="button" onClick={() => move(index, -1)} disabled={moving || index === 0} aria-label={`Mover ${f.name} antes`}>←</button>
+                      <button type="button" onClick={() => move(index, 1)} disabled={moving || index === list.length - 1} aria-label={`Mover ${f.name} después`}>→</button>
+                    </span>
+                    <Switch checked={f.active} onChange={() => toggle(f, "active")} label={`Mostrar ${f.name} en la tienda`} />
+                    <button type="button" className="adm-link" onClick={() => go("productos", { familia: f.slug })}>Ver productos</button>
+                    <button type="button" className="adm-btn is-small" onClick={() => setEditing(f)}>Editar</button>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </>
       )}
 
       {editing !== null && (

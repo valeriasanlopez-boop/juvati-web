@@ -157,7 +157,7 @@ function Login({ onLogin, flash, keySource }: { onLogin: (token: string) => void
 const TABS: { key: Tab; label: string }[] = [
   { key: "resumen", label: "Resumen" },
   { key: "productos", label: "Productos" },
-  { key: "familias", label: "Familias" },
+  { key: "familias", label: "Colecciones" },
   { key: "registrar", label: "Registrar pedido" },
   { key: "pedidos", label: "Pedidos" },
   { key: "imagenes", label: "Imágenes" },

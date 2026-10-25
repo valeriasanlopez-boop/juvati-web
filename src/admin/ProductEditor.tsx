@@ -440,8 +440,8 @@ export function ProductEditor({
     const next: typeof errors = {};
     if (form.name.trim().length < 2) next.name = "Escribe el nombre del producto (mínimo 2 letras).";
     if (form.price.trim() === "" || !Number.isInteger(Number(form.price)) || Number(form.price) < 0) next.price = "Escribe el precio en pesos, solo números (puede ser 0).";
-    if (!form.family) next.family = "Elige a qué familia pertenece.";
-    if (form.family === NEW_FAMILY && form.newFamilyName.trim().length < 2) next.newFamilyName = "Escribe el nombre de la familia nueva.";
+    if (!form.family) next.family = "Elige a qué colección pertenece.";
+    if (form.family === NEW_FAMILY && form.newFamilyName.trim().length < 2) next.newFamilyName = "Escribe el nombre de la colección nueva.";
     if (form.image && !/^(https?:\/\/|\/)/.test(form.image)) next.image = "El enlace debe empezar por https://";
     if (form.minStock !== "" && (!Number.isInteger(Number(form.minStock)) || Number(form.minStock) < 0)) next.minStock = "Usa un número entero (0 o más).";
     if (isNew && form.track && form.stockInitial !== "" && (!Number.isInteger(Number(form.stockInitial)) || Number(form.stockInitial) < 0)) next.stockInitial = "Usa un número entero (0 o más).";
@@ -541,7 +541,7 @@ export function ProductEditor({
     if (!ok) return;
     const result = await call(() => admin.deleteProduct(token, current!.id));
     if (result) {
-      notify("ok", `«${result.name}» eliminado${result.family_empty ? ". Su familia quedó vacía y ya no se muestra en la tienda." : ""}`);
+      notify("ok", `«${result.name}» eliminado${result.family_empty ? ". Su colección quedó vacía y ya no se muestra en la tienda." : ""}`);
       refreshSummary();
       onChanged({ removed: current!.id });
       onClose();
@@ -583,7 +583,7 @@ export function ProductEditor({
             {errors.name && <em className="adm-error">{errors.name}</em>}
           </label>
           <label className="adm-field">
-            <span>Modelo (lo que el cliente elige dentro de la familia)</span>
+            <span>Modelo (lo que el cliente elige dentro de la colección)</span>
             <input value={form.variant_label} onChange={(event) => set("variant_label", event.target.value)} placeholder="Ej.: Lavanda, Grande, Rosa" maxLength={80} />
           </label>
           <label className="adm-field">
@@ -592,21 +592,21 @@ export function ProductEditor({
             {errors.price ? <em className="adm-error">{errors.price}</em> : Number.isFinite(priceNumber) && form.price !== "" && <em className="adm-help">{formatCOP(priceNumber)}</em>}
           </label>
           <label className="adm-field">
-            <span>Familia *</span>
+            <span>Colección *</span>
             <select value={form.family} onChange={(event) => set("family", event.target.value)} className={errors.family ? "has-error" : undefined}>
               {families.map((f) => (
                 <option key={f.slug} value={f.slug}>
                   {f.name}
                 </option>
               ))}
-              <option value={NEW_FAMILY}>Crear familia nueva…</option>
+              <option value={NEW_FAMILY}>Crear colección nueva…</option>
             </select>
             {errors.family && <em className="adm-error">{errors.family}</em>}
           </label>
           {form.family === NEW_FAMILY && (
             <>
               <label className="adm-field">
-                <span>Nombre de la familia nueva *</span>
+                <span>Nombre de la colección nueva *</span>
                 <input value={form.newFamilyName} onChange={(event) => set("newFamilyName", event.target.value)} className={errors.newFamilyName ? "has-error" : undefined} />
                 {errors.newFamilyName && <em className="adm-error">{errors.newFamilyName}</em>}
               </label>
