@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { admin } from "../api";
+import { DrivePicker } from "./DrivePicker";
 import { useAdmin, useLoad } from "./ui";
 
 export default function DriveTab() {
@@ -8,6 +9,7 @@ export default function DriveTab() {
   const info = useLoad(() => call(() => admin.driveStatus(token)), []);
   const [params, setParams] = useSearchParams();
   const status = info.data;
+  const [browsing, setBrowsing] = useState(false);
 
   // Retorno desde Google: /admin?s=imagenes&drive=ok
   useEffect(() => {
@@ -58,8 +60,16 @@ export default function DriveTab() {
           ) : status.connected ? (
             <>
               <p><span className="adm-pill is-ok">Conectado</span> {status.email ?? ""}</p>
-              <p className="adm-help">Las imágenes nuevas van a la carpeta «Juvatí - Imágenes». Solo puede ver los archivos que la propia tienda crea, no el resto de tu Drive.</p>
-              <div className="adm-row"><button type="button" className="adm-btn" onClick={disconnect}>Desconectar</button></div>
+              {status.can_browse ? (
+                <p className="adm-help">Puedes usar cualquier imagen o video de tu Drive, con sus mismas carpetas. Las fotos que subas desde aquí van a «Juvatí - Imágenes». Al elegir un archivo se deja accesible por enlace.</p>
+              ) : (
+                <p className="adm-callout">Esta conexión es antigua y no puede ver tus carpetas. Desconecta y vuelve a conectar para dar el permiso de lectura.</p>
+              )}
+              <div className="adm-row">
+                {status.can_browse && <button type="button" className="adm-btn is-primary" onClick={() => setBrowsing(true)}>Explorar mi Drive</button>}
+                <button type="button" className="adm-btn" onClick={disconnect}>Desconectar</button>
+              </div>
+              {browsing && <DrivePicker onClose={() => setBrowsing(false)} />}
             </>
           ) : (
             <>

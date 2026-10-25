@@ -61,6 +61,7 @@ export interface ApiProduct {
   name: string;
   price: number;
   image: string;
+  images?: string[];
   stock: number | null;
   available: boolean;
 }
@@ -105,6 +106,7 @@ export interface AdminProduct {
   family: string | null;
   variant_label: string;
   image: string;
+  images: string[];
   drive_file_id: string | null;
   stock: number | null;
   min_stock: number | null;
@@ -137,6 +139,7 @@ export interface NewProduct {
   min_stock?: number | null;
   variant_label?: string;
   image?: string;
+  images?: string[];
   sku?: string;
   notes?: string;
   active?: boolean;
@@ -145,7 +148,7 @@ export interface NewProduct {
 }
 
 export type ProductChanges = Partial<
-  Pick<AdminProduct, "name" | "price" | "variant_label" | "image" | "family" | "active" | "sku" | "notes" | "min_stock">
+  Pick<AdminProduct, "name" | "price" | "variant_label" | "image" | "images" | "family" | "active" | "sku" | "notes" | "min_stock">
 > & { track_stock?: boolean };
 
 export type MovementKind = "entrada" | "salida" | "ajuste";
@@ -212,6 +215,27 @@ type StockBody = { delta: number; reason: string; kind?: MovementKind } | { set_
 export const adminLogin = (key: string) =>
   request<{ token: string; expires_in: number }>("/api/admin/login", { method: "POST", body: { key } });
 
+export interface DriveItem {
+  id: string;
+  name: string;
+  kind: "folder" | "image" | "video";
+  mime: string;
+  thumb: string | null;
+  size: number | null;
+}
+export interface DriveListing {
+  folder: string;
+  trail: { id: string; name: string }[];
+  items: DriveItem[];
+  truncated: boolean;
+}
+export interface DriveSelection {
+  file_id: string;
+  name: string;
+  kind: "image" | "video";
+  url: string;
+}
+
 export const admin = {
   session: () => request<SessionInfo>("/api/admin/session", { timeoutMs: 8000 }),
   me: (token: string | null) => request<{ role: string }>("/api/admin/me", { token }),
@@ -268,8 +292,12 @@ export const admin = {
       timeoutMs: 60000,
     });
   },
+  driveBrowse: (token: string | null, folder: string, kind: "all" | "image" | "video" = "all") =>
+    request<DriveListing>(`/api/admin/drive/browse?folder=${encodeURIComponent(folder)}&kind=${kind}`, { token, timeoutMs: 30000 }),
+  driveSelect: (token: string | null, fileId: string) =>
+    request<DriveSelection>("/api/admin/drive/select", { method: "POST", token, body: { file_id: fileId } }),
   driveStatus: (token: string | null) =>
-    request<{ connected: boolean; configured: boolean; email?: string; redirect_uri: string; dev_storage: boolean }>(
+    request<{ connected: boolean; can_browse?: boolean; configured: boolean; email?: string; redirect_uri: string; dev_storage: boolean }>(
       "/api/admin/drive/status",
       { token },
     ),

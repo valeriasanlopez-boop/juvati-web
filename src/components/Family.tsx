@@ -63,6 +63,7 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
   const { add } = useCart();
   const ref = useRef<HTMLDialogElement>(null);
   const [variantId, setVariantId] = useState(0);
+  const [shot, setShot] = useState(0);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -76,7 +77,10 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
     }
   }, [family]);
 
+  useEffect(() => setShot(0), [variantId, family]);
+
   const product = family && variantId ? byId(variantId) : null;
+  const photos = product ? [product.image, ...(product.images ?? [])].filter(Boolean) : [];
   const multiple = (family?.variants.length ?? 0) > 1;
   const available = isAvailable(product ?? undefined);
 
@@ -91,7 +95,18 @@ export function FamilyDialog({ family, onClose }: { family: Family | null; onClo
       {family && product && (
         <div className="fdialog__body">
           <div className="fdialog__image">
-            <img src={product.image} alt={product.name} />
+            <img src={photos[shot] ?? product.image} alt={product.name} />
+            {photos.length > 1 && (
+              <ul className="fdialog__shots" aria-label="Fotos">
+                {photos.map((url, index) => (
+                  <li key={url}>
+                    <button type="button" className={index === shot ? "is-active" : undefined} aria-label={`Foto ${index + 1}`} aria-pressed={index === shot} onClick={() => setShot(index)}>
+                      <img src={url} alt="" loading="lazy" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="fdialog__info">
             <button type="button" className="fdialog__close" onClick={onClose}>

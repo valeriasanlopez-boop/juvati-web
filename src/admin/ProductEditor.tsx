@@ -3,6 +3,7 @@ import type { DragEvent } from "react";
 import { admin } from "../api";
 import type { AdminFamily, AdminProduct, MovementKind, ProductChanges, Section } from "../api";
 import { formatCOP, sectionLabel } from "../catalog";
+import { DrivePicker } from "./DrivePicker";
 import { Drawer, StockPill, Switch, dateTime, useAdmin, useLoad } from "./ui";
 
 // ------------------------------------------------------------------ imagen
@@ -14,6 +15,7 @@ function ImageField({ value, onChange, error }: { value: string; onChange: (url:
   const [broken, setBroken] = useState(false);
   const [storage, setStorage] = useState<"drive" | "local" | null>(null);
   const [needsDrive, setNeedsDrive] = useState(false);
+  const [picking, setPicking] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setBroken(false), [value]);
@@ -69,6 +71,9 @@ function ImageField({ value, onChange, error }: { value: string; onChange: (url:
           <button type="button" className="adm-btn" onClick={() => fileRef.current?.click()} disabled={uploading}>
             {value ? "Cambiar foto" : "Subir foto"}
           </button>
+          <button type="button" className="adm-btn" onClick={() => setPicking(true)} disabled={uploading}>
+            Elegir de mi Drive
+          </button>
           {value && (
             <button type="button" className="adm-btn is-quiet" onClick={() => onChange("")}>
               Quitar imagen
@@ -93,6 +98,100 @@ function ImageField({ value, onChange, error }: { value: string; onChange: (url:
           </p>
         )}
       </div>
+      {picking && (
+        <DrivePicker
+          kind="image"
+          onClose={() => setPicking(false)}
+          onPick={(file) => {
+            onChange(file.url);
+            setStorage("drive");
+            setPicking(false);
+            notify("ok", "Imagen elegida desde Drive");
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ fotos adicionales
+
+const MAX_GALLERY = 8;
+
+function GalleryField({ images, onChange, main }: { images: string[]; onChange: (urls: string[]) => void; main: string }) {
+  const { token, call, notify } = useAdmin();
+  const [picking, setPicking] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const room = MAX_GALLERY - images.length;
+
+  const add = (urls: string[]) => {
+    const next = [...images];
+    for (const url of urls) if (url && url !== main && !next.includes(url) && next.length < MAX_GALLERY) next.push(url);
+    onChange(next);
+  };
+  const move = (index: number, by: number) => {
+    const next = [...images];
+    const target = index + by;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  };
+
+  async function upload(files: FileList | null) {
+    if (!files?.length) return;
+    setUploading(true);
+    const urls: string[] = [];
+    for (const file of Array.from(files).slice(0, room)) {
+      const result = await call(() => admin.uploadImage(token, file));
+      if (result) urls.push(result.url);
+    }
+    setUploading(false);
+    if (fileRef.current) fileRef.current.value = "";
+    if (urls.length) {
+      add(urls);
+      notify("ok", urls.length === 1 ? "Foto agregada" : `${urls.length} fotos agregadas`);
+    }
+  }
+
+  return (
+    <div className="adm-gallery">
+      <span className="adm-gallery__title">Más fotos <small>({images.length}/{MAX_GALLERY})</small></span>
+      {images.length > 0 && (
+        <ul className="adm-gallery__list">
+          {images.map((url, index) => (
+            <li key={url}>
+              <img src={url} alt={`Foto adicional ${index + 1}`} loading="lazy" />
+              <div>
+                <button type="button" aria-label="Mover a la izquierda" disabled={index === 0} onClick={() => move(index, -1)}>←</button>
+                <button type="button" aria-label="Mover a la derecha" disabled={index === images.length - 1} onClick={() => move(index, 1)}>→</button>
+                <button type="button" aria-label="Quitar foto" onClick={() => onChange(images.filter((u) => u !== url))}>✕</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="adm-row">
+        <button type="button" className="adm-btn" disabled={room <= 0 || uploading} onClick={() => setPicking(true)}>
+          Añadir desde mi Drive
+        </button>
+        <button type="button" className="adm-btn" disabled={room <= 0 || uploading} onClick={() => fileRef.current?.click()}>
+          {uploading ? "Subiendo…" : "Subir fotos"}
+        </button>
+        <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => upload(event.target.files)} />
+      </div>
+      <p className="adm-help">La foto principal es la de arriba; estas salen después en la ficha de la tienda, en este orden.</p>
+      {picking && (
+        <DrivePicker
+          kind="image"
+          onClose={() => setPicking(false)}
+          onPickMany={(files) => {
+            add(files.map((f) => f.url));
+            setPicking(false);
+            notify("ok", files.length === 1 ? "Foto agregada" : `${files.length} fotos agregadas`);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -275,6 +374,7 @@ interface Form {
   sku: string;
   notes: string;
   image: string;
+  images: string[];
   active: boolean;
   track: boolean;
   stockInitial: string;
@@ -294,6 +394,7 @@ function toForm(product: AdminProduct | null, family: string): Form {
     sku: product?.sku ?? "",
     notes: product?.notes ?? "",
     image: product?.image ?? "",
+    images: product?.images ?? [],
     active: product?.active ?? true,
     track: product ? product.stock !== null : false,
     stockInitial: "",
@@ -363,6 +464,7 @@ export function ProductEditor({
           price: Number(form.price),
           variant_label: form.variant_label,
           image: form.image,
+          images: form.images,
           sku: form.sku,
           notes: form.notes,
           active: form.active,
@@ -387,6 +489,7 @@ export function ProductEditor({
     if (Number(form.price) !== base.price) body.price = Number(form.price);
     if (form.variant_label.trim() !== base.variant_label) body.variant_label = form.variant_label;
     if (form.image !== base.image) body.image = form.image;
+    if (JSON.stringify(form.images) !== JSON.stringify(base.images ?? [])) body.images = form.images;
     if (form.family !== base.family) body.family = form.family;
     if (form.sku.trim() !== base.sku) body.sku = form.sku;
     if (form.notes.trim() !== base.notes) body.notes = form.notes;
@@ -468,6 +571,7 @@ export function ProductEditor({
       <section className="adm-section">
         <h3>1 · Imagen</h3>
         <ImageField value={form.image} onChange={(url) => set("image", url)} error={errors.image} />
+        <GalleryField images={form.images} main={form.image} onChange={(urls) => set("images", urls)} />
       </section>
 
       <section className="adm-section">

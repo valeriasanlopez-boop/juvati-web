@@ -18,6 +18,8 @@ export interface Product {
   price: number;
   cats: CategorySlug[];
   image: string;
+  /** Fotos adicionales de la ficha, después de `image`. */
+  images?: string[];
   /** null o ausente = sin control de inventario (siempre disponible). */
   stock?: number | null;
   /** false cuando está agotado u oculto. Solo lo informa la API. */

@@ -63,7 +63,7 @@ export async function loadCatalog(): Promise<void> {
       products: new Map(
         data.products.map((p) => [
           p.id,
-          { id: p.id, name: p.name, price: p.price, image: p.image, cats: [], stock: p.stock, available: p.available },
+          { id: p.id, name: p.name, price: p.price, image: p.image, images: p.images ?? [], cats: [], stock: p.stock, available: p.available },
         ]),
       ),
       live: true,
