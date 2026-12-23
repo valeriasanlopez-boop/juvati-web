@@ -52,9 +52,9 @@ function Mega({ onNavigate }: { onNavigate: () => void }) {
       <ul className="mega__grid" key={active}>
         {tiles.slice(0, 10).map((family) => (
           <li key={family.slug}>
-            <Link to={`/catalogo?cat=${active}&ver=${family.slug}`} onClick={onNavigate}>
+            <Link to={`/catalogo/${family.slug}`} onClick={onNavigate}>
               <span className="mega__image">
-                <img src={coverOf(family)} alt="" loading="lazy" />
+                <img src={coverOf(family)} alt={family.name} loading="lazy" />
               </span>
               <span className="mega__label">{family.name}</span>
             </Link>

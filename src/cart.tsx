@@ -1,6 +1,7 @@
 import { QtyField } from "./components/QtyField";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { track } from "./analytics";
 import { ApiError, apiEnabled, createOrder } from "./api";
 import { findProduct, formatCOP, loadCatalog, useCatalog, whatsappLink } from "./catalog";
 
@@ -38,18 +39,32 @@ const maxFor = (id: number) => {
 };
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<Lines>(load);
+  // El HTML generado al compilar siempre trae el carrito vacío; el guardado se lee justo después de montar.
+  const [lines, setLines] = useState<Lines>({});
+  const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    setLines(load());
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
     } catch {
       /* el almacenamiento puede estar bloqueado; el carrito sigue en memoria */
     }
-  }, [lines]);
+  }, [lines, loaded]);
 
   const add = useCallback((id: number, openCart = true, qty = 1) => {
+    const product = findProduct(id);
+    track("add_to_cart", {
+      currency: "COP",
+      value: (product?.price ?? 0) * Math.max(1, qty),
+      items: [{ item_id: String(id), item_name: product?.name ?? String(id), price: product?.price ?? 0, quantity: Math.max(1, qty) }],
+    });
     setLines((current) => ({ ...current, [id]: Math.min((current[id] ?? 0) + Math.max(1, qty), maxFor(id)) }));
     if (openCart) setOpen(true);
   }, []);
@@ -149,6 +164,7 @@ export function CartDrawer() {
       }
       // Cualquier otro fallo (sin conexión, servidor caído): el pedido igual sale por WhatsApp.
     }
+    track("generate_lead", { source: "carrito", currency: "COP", value: total, order_code: code ?? "" });
     if (popup) popup.location.href = url;
     else window.location.href = url;
     clear();

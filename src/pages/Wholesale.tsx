@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { whatsappLink, wholesaleMessages } from "../catalog";
 import { benefits, cta, paths, policies, process } from "../content";
+import { Seo } from "../seo";
 
 const DEFAULT_LINK = whatsappLink(wholesaleMessages.general);
 
@@ -203,8 +204,13 @@ function Cta() {
 export default function Wholesale() {
   return (
     <>
+      <Seo
+        title="Velas y piezas artesanales al por mayor en Medellín | Juvatí"
+        description="Surte tu tienda con velas, marmolinas y accesorios artesanales de Itagüí-Medellín desde 24 unidades, con descuento por volumen, o desarrolla una colección exclusiva con Juvatí."
+        path="/mayoristas"
+      />
       <section className="page-title">
-        <h1>Mayoristas</h1>
+        <h1>Velas y piezas artesanales al por mayor</h1>
         <p>
           Surte tu tienda con nuestro catálogo o desarrolla una colección exclusiva. Te acompañamos desde la idea hasta la
           entrega.

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   allFamilies,
   filters,
@@ -13,8 +13,8 @@ import {
   useCatalog,
 } from "../catalog";
 import type { SortKey } from "../catalog";
-import { FamilyCard, FamilyDialog } from "../components/Family";
-import type { Family } from "../types";
+import { FamilyCard } from "../components/Family";
+import { Seo } from "../seo";
 
 function Select({
   label,
@@ -43,14 +43,13 @@ export default function Catalog() {
   const cat = params.get("cat");
   const price = params.get("precio") ?? "";
   const sort = (sortOptions.some((o) => o.key === params.get("orden")) ? params.get("orden") : "destacados") as SortKey;
-  const [open, setOpen] = useState<Family | null>(null);
+  const navigate = useNavigate();
 
-  // Enlaces del menú: /catalogo?cat=velas&ver=velas-cristal abre la ficha directamente.
+  // Enlaces antiguos (/catalogo?ver=velas-cristal) pasan a la página propia de la colección.
   const ver = params.get("ver");
   useEffect(() => {
-    const target = ver ? findFamily(ver) : undefined;
-    if (target) setOpen(target);
-  }, [ver, version]);
+    if (ver && findFamily(ver)) navigate(`/catalogo/${ver}`, { replace: true });
+  }, [ver, version, navigate]);
 
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -67,19 +66,15 @@ export default function Catalog() {
     return sortFamilies(list, sort);
   }, [cat, price, sort, version]);
 
-  const close = () => {
-    setOpen(null);
-    if (params.has("ver")) {
-      const next = new URLSearchParams(params);
-      next.delete("ver");
-      setParams(next, { replace: true });
-    }
-  };
-
   return (
     <section className="catalog">
+      <Seo
+        title="Catálogo mayorista de velas, yesos y accesorios artesanales | Juvatí"
+        description="Catálogo de Juvatí para tiendas: velas artesanales, yesos y marmolinas, accesorios y detalles religiosos y para bebé, hechos a mano en Itagüí-Medellín. Pedidos desde 24 unidades."
+        path="/catalogo"
+      />
       <header className="catalog__head">
-        <h1>Catálogo</h1>
+        <h1>Catálogo mayorista de velas, yesos y accesorios artesanales</h1>
         <p>
           Velas, yesos y marmolinas, y accesorios hechos a mano en Itaguí-Medellín. Elige un modelo y cotízalo por
           WhatsApp en un clic.
@@ -124,12 +119,11 @@ export default function Catalog() {
         <ul className="catalog__grid">
           {visible.map((family) => (
             <li key={family.slug}>
-              <FamilyCard family={family} onOpen={setOpen} />
+              <FamilyCard family={family} />
             </li>
           ))}
         </ul>
       )}
-      <FamilyDialog family={open} onClose={close} />
     </section>
   );
 }

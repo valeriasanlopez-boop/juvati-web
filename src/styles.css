@@ -2142,3 +2142,51 @@ button {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- SEO: las fichas ahora son enlaces reales y cada colección tiene su página */
+.fcard__cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+a.fcard__cta {
+  display: block;
+  text-decoration: none;
+}
+a.fcard__info {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fpage {
+  padding: clamp(24px, 4vw, 48px) var(--gutter) clamp(48px, 7vw, 96px);
+}
+.fpage__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.fpage__crumbs a {
+  text-decoration: underline;
+}
+.fpage .fdialog__body {
+  background: var(--white);
+}
+.fdialog__info h1 {
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--plum);
+}
+.fpage__related {
+  margin-top: clamp(48px, 7vw, 96px);
+}
+.fpage__related h2 {
+  margin-bottom: 24px;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--plum);
+}

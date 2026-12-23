@@ -6,7 +6,8 @@
 // conoce de dónde viene el archivo: todos leen de este módulo.
 import type { VideoAsset } from "./types";
 
-const JUVATI_ORIGIN = "https://juvati.odoo.com";
+/** Sitio anterior (Odoo). Ya no se usa como fuente: las imágenes viven en /media. */
+const LEGACY_ORIGIN = "https://juvati.odoo.com";
 
 export const driveImage = (fileId: string) =>
   `https://drive.google.com/thumbnail?id=${fileId}&sz=w1600`;
@@ -14,22 +15,29 @@ export const driveImage = (fileId: string) =>
 export const driveVideo = (fileId: string) =>
   `https://drive.google.com/uc?export=download&id=${fileId}`;
 
-/** Foto del producto, tomada del catálogo actual de Juvatí en Odoo. */
-export const productImage = (productId: number) =>
-  `${JUVATI_ORIGIN}/web/image/product.product/${productId}/image_1024`;
+/** Foto del producto, guardada en public/media/productos (copiada del catálogo anterior de Odoo). */
+export const productImage = (productId: number) => `/media/productos/${productId}.webp`;
 
-/** Fotografía sin producto (taller, equipo, empaques). Imagen existente del sitio de Juvatí. */
+/**
+ * Las imágenes que la API guardó con la dirección del sitio anterior se sirven desde /media.
+ * Cualquier otra dirección (Google Drive, etc.) se deja igual.
+ */
+export const localizeImage = (url: string): string => {
+  const match = url.startsWith(LEGACY_ORIGIN) ? url.match(/product\.product\/(\d+)\/image_/) : null;
+  return match ? productImage(Number(match[1])) : url;
+};
+
+/** Fotografía sin producto (taller, equipo, empaques). Archivos guardados en public/media. */
 export const siteImages = {
-  roses: `${JUVATI_ORIGIN}/web/image/2784-1eb42483/11.png`,
-  /** Valeria, fundadora de Juvatí. Foto de https://juvati.odoo.com/nosotros */
-  valeria: `${JUVATI_ORIGIN}/web/image/2737-484d1628/WhatsApp%20Image%202026-07-11%20at%2010.53.57%20PM.webp`,
+  /** Valeria, fundadora de Juvatí. */
+  valeria: "/media/valeria.webp",
   /**
    * Valeria armando una pieza en su mesa de trabajo. Es la foto original que el sitio de Odoo trae
    * dentro de un SVG con forma de hoja; se extrajo sin el recorte y vive en public/media.
    */
   working: "/media/taller-valeria.webp",
   /** Mesa de trabajo vista desde arriba. */
-  workbench: `${JUVATI_ORIGIN}/web/image/2739-6c454900/WhatsApp%20Image%202026-07-11%20at%2011.15.35%20PM.webp`,
+  workbench: "/media/mesa-de-trabajo.webp",
 };
 
 /** Video de YouTube de la página Nosotros: silenciado, en bucle y sin controles, como en el sitio actual. */

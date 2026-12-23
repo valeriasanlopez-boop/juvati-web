@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { coverOf, filters, findFamily, useCatalog } from "../catalog";
 import { videos } from "../media";
-import type { Family } from "../types";
 import { FamilyCard } from "./Family";
 
 /** Carril horizontal con paginador "1 ── 3" y flechas, como los de Earl of East. */
@@ -68,15 +67,7 @@ function Rail({ title, className, children }: { title: string; className?: strin
   );
 }
 
-export function FamilyRail({
-  title,
-  slugs,
-  onOpen,
-}: {
-  title: string;
-  slugs: string[];
-  onOpen: (family: Family) => void;
-}) {
+export function FamilyRail({ title, slugs }: { title: string; slugs: string[] }) {
   useCatalog();
   const shown = slugs.flatMap((slug) => findFamily(slug) ?? []);
   if (shown.length === 0) return null;
@@ -84,7 +75,7 @@ export function FamilyRail({
     <Rail title={title}>
       {shown.map((family) => (
         <li key={family.slug}>
-          <FamilyCard family={family} onOpen={onOpen} />
+          <FamilyCard family={family} />
         </li>
       ))}
     </Rail>
@@ -104,7 +95,7 @@ export function CategoryTiles() {
         <li key={filter.key}>
           <Link className="tile-link" to={`/catalogo?cat=${filter.key}`}>
             <span className="tile-link__image">
-              <img src={coverOf(family)} alt="" loading="lazy" />
+              <img src={coverOf(family)} alt={filter.label} loading="lazy" />
             </span>
             <span className="tile-link__label">{filter.label}</span>
           </Link>
@@ -120,6 +111,7 @@ export function VideoBand() {
   return (
     <section className="band">
       <video
+        suppressHydrationWarning
         className="band__video"
         src={video.src}
         poster={video.poster}

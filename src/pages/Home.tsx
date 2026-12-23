@@ -1,10 +1,9 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FamilyDialog } from "../components/Family";
 import { CategoryTiles, FamilyRail, VideoBand } from "../components/Media";
 import { hero, marquee, WHATSAPP_URL } from "../content";
 import { videos } from "../media";
-import type { Family } from "../types";
+import { Seo } from "../seo";
+import { organizationLd, websiteLd } from "../structured";
 
 // Lo más vistoso del catálogo. El resto vive en /catalogo.
 const featured = [
@@ -22,6 +21,7 @@ function Hero() {
   return (
     <section className="hero">
       <video
+        suppressHydrationWarning
         className="hero__video"
         src={videos.hero.src}
         poster={videos.hero.poster}
@@ -87,16 +87,20 @@ function WholesaleTeaser() {
 }
 
 export default function Home() {
-  const [open, setOpen] = useState<Family | null>(null);
   return (
     <>
+      <Seo
+        title="Juvatí | Velas, marmolinas y piezas artesanales al por mayor en Medellín"
+        description="Fábrica artesanal en Itagüí-Medellín: velas, yesos, marmolinas y accesorios hechos a mano para surtir tu tienda, desde 24 unidades, o para crear una colección exclusiva."
+        path="/"
+        jsonLd={[organizationLd(), websiteLd()]}
+      />
       <Hero />
       <Marquee />
-      <FamilyRail title="Lo más pedido" slugs={featured} onOpen={setOpen} />
+      <FamilyRail title="Lo más pedido" slugs={featured} />
       <CategoryTiles />
       <VideoBand />
       <WholesaleTeaser />
-      <FamilyDialog family={open} onClose={() => setOpen(null)} />
     </>
   );
 }

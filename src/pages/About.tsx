@@ -1,6 +1,7 @@
 import { coverOf, findFamily, useCatalog } from "../catalog";
 import { about, WHATSAPP_URL } from "../content";
 import { aboutVideoId, siteImages, youtubeEmbed } from "../media";
+import { Seo } from "../seo";
 
 const photosFor = () => {
   const photo = (slug: string, caption: string) => {
@@ -29,6 +30,12 @@ export default function About() {
   const processPhotos = photosFor();
   return (
     <>
+      <Seo
+        title="Nosotros | Juvatí, taller artesanal en Itagüí-Medellín"
+        description="Conoce a Valeria y el taller de Juvatí en Itagüí-Medellín: velas, marmolinas y piezas decorativas hechas a mano, con acompañamiento de la idea a la entrega."
+        path="/nosotros"
+        image={siteImages.valeria}
+      />
       <section className="about-hero">
         <h1>{about.title}</h1>
         <p>{about.intro}</p>

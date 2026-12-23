@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { apiEnabled, fetchCatalog } from "./api";
 import { families as staticFamilies } from "./families";
+import { localizeImage } from "./media";
 import { products as staticProducts } from "./products";
 import type { Family, Product } from "./types";
 
@@ -26,6 +27,8 @@ interface State {
   families: Family[];
   products: Map<number, Product>;
   live: boolean; // true cuando los datos vienen de la API
+  /** true cuando ya se sabe qué catálogo mostrar (la API respondió, falló, o no está configurada). */
+  settled: boolean;
   version: number;
 }
 
@@ -33,6 +36,7 @@ let state: State = {
   families: staticFamilies,
   products: new Map(staticProducts.map((p) => [p.id, p])),
   live: false,
+  settled: !apiEnabled,
   version: 0,
 };
 const listeners = new Set<() => void>();
@@ -50,6 +54,7 @@ export function useCatalog() {
       return () => listeners.delete(listener);
     },
     () => state.version,
+    () => 0, // al generar el HTML en la compilación siempre se usa el catálogo incluido en el código
   );
 }
 
@@ -57,19 +62,33 @@ export async function loadCatalog(): Promise<void> {
   if (!apiEnabled) return;
   try {
     const data = await fetchCatalog();
-    if (!data.families.length) return; // base vacía: se conserva el catálogo local
+    if (!data.families.length) {
+      emit({ settled: true }); // base vacía: se conserva el catálogo local
+      return;
+    }
     emit({
       families: data.families,
       products: new Map(
         data.products.map((p) => [
           p.id,
-          { id: p.id, name: p.name, price: p.price, image: p.image, images: p.images ?? [], cats: [], stock: p.stock, available: p.available },
+          {
+            id: p.id,
+            name: p.name,
+            price: p.price,
+            image: localizeImage(p.image),
+            images: (p.images ?? []).map(localizeImage),
+            cats: [],
+            stock: p.stock,
+            available: p.available,
+          },
         ]),
       ),
       live: true,
+      settled: true,
     });
   } catch {
     // Sin conexión con la API: la web sigue funcionando con el catálogo local.
+    emit({ settled: true });
   }
 }
 
@@ -77,6 +96,7 @@ export async function loadCatalog(): Promise<void> {
 
 export const allFamilies = () => state.families;
 export const isLive = () => state.live;
+export const isSettled = () => state.settled;
 
 export const findProduct = (id: number): Product | undefined => state.products.get(id);
 
