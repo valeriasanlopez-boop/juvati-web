@@ -14,13 +14,13 @@ declare global {
 }
 
 let started = false;
-let firstRoute = true;
 
 const inAdmin = () => location.pathname.startsWith("/admin");
 
+// Los eventos se envían con gtag(): la etiqueta de Google (con o sin Tag Manager) los entrega a Analytics
+// sin tener que crear etiquetas ni activadores en Tag Manager.
 function send(name: string, params: Record<string, unknown>) {
-  if (GTM_ID) window.dataLayer.push({ event: name, ...params });
-  else window.gtag?.("event", name, params);
+  window.gtag?.("event", name, params);
 }
 
 /** Evento personalizado. Es seguro llamarlo siempre: si la medición no está activa, no hace nada. */
@@ -30,15 +30,12 @@ export function track(name: string, params: Record<string, unknown> = {}) {
 }
 
 /**
- * Vista de página al cambiar de ruta dentro de la web (la primera carga la mide la propia etiqueta).
- * Con Tag Manager llega como el evento `spa_page_view`.
+ * Vista de página al cambiar de ruta (solo con VITE_GA_ID). Con Tag Manager no hace falta: la medición
+ * mejorada de Analytics ya detecta los cambios de página por el historial del navegador.
  */
 export function pageView(path: string) {
-  // Con Tag Manager la primera página ya la mide el propio contenedor al cargar.
-  const skip = GTM_ID && firstRoute;
-  firstRoute = false;
-  if (!started || skip || path.startsWith("/admin")) return;
-  send(GTM_ID ? "spa_page_view" : "page_view", { page_path: path, page_location: location.href, page_title: document.title });
+  if (!started || GTM_ID || path.startsWith("/admin")) return;
+  send("page_view", { page_path: path, page_location: location.href, page_title: document.title });
 }
 
 /** Mide cada clic a WhatsApp (botón del encabezado, flotante, fichas, carrito) sin tocar cada enlace. */
@@ -56,25 +53,19 @@ export function initAnalytics() {
   started = true;
   window.dataLayer = window.dataLayer || [];
   document.addEventListener("click", onClick, true);
+  // GA4 exige que se envíe el objeto `arguments`, no un arreglo.
+  window.gtag ??= function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer.push(arguments);
+  };
   // Normalmente la etiqueta ya viene escrita en el HTML (scripts/prerender.mjs). Solo se inserta aquí si falta.
-  if (document.querySelector("script[src*='googletagmanager.com']")) {
-    window.gtag ??= function gtag() {
-      // eslint-disable-next-line prefer-rest-params
-      window.dataLayer.push(arguments);
-    };
-    return;
-  }
+  if (document.querySelector("script[src*='googletagmanager.com']")) return;
   const script = document.createElement("script");
   script.async = true;
   if (GTM_ID) {
     window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`;
   } else if (GA_ID) {
-    window.gtag = function gtag() {
-      // GA4 exige que se envíe el objeto `arguments`, no un arreglo.
-      // eslint-disable-next-line prefer-rest-params
-      window.dataLayer.push(arguments);
-    };
     window.gtag("js", new Date());
     // Las vistas de página de cada ruta se envían a mano (ver pageView).
     window.gtag("config", GA_ID, { send_page_view: false });
