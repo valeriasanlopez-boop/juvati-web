@@ -18,7 +18,29 @@ const template = await readFile(path.join(dist, "index.html"), "utf8");
 if (!template.includes("<!--seo-head-->")) throw new Error("index.html no tiene el marcador <!--seo-head-->");
 if (!template.includes('<div id="root"></div>')) throw new Error('index.html no tiene <div id="root"></div>');
 
-const fillShell = (head) => template.replace("<!--seo-head-->", head);
+// Etiqueta de medición escrita directamente en el HTML (no insertada por JavaScript): así la detectan
+// Google Analytics y Tag Manager al verificar la instalación. Salen de VITE_GTM_ID o VITE_GA_ID (Vercel).
+const gtmId = process.env.VITE_GTM_ID?.trim();
+const gaId = process.env.VITE_GA_ID?.trim();
+const analyticsHead = gtmId
+  ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>`
+  : gaId
+    ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', '${gaId.replace(/'/g, "")}', { send_page_view: false });
+    </script>`
+    : "";
+
+const fillShell = (head, withAnalytics = true) =>
+  template.replace("<!--seo-head-->", withAnalytics && analyticsHead ? `${head}\n    ${analyticsHead}` : head);
 
 // Páginas sin contenido propio: el navegador las dibuja. Nunca se indexan.
 const noindexHead = '<meta data-seo name="robots" content="noindex, nofollow" />';
@@ -26,7 +48,7 @@ const shell = fillShell(noindexHead);
 await writeFile(path.join(dist, "_app.html"), shell); // colecciones nuevas creadas desde /admin (ver vercel.json)
 await writeFile(path.join(dist, "404.html"), shell);
 await mkdir(path.join(dist, "admin"), { recursive: true });
-await writeFile(path.join(dist, "admin", "index.html"), shell);
+await writeFile(path.join(dist, "admin", "index.html"), fillShell(noindexHead, false)); // el panel no se mide
 
 const slugs = familySlugs();
 const routes = ["/", "/catalogo", "/mayoristas", "/nosotros", ...slugs.map((slug) => `/catalogo/${slug}`)];
@@ -37,7 +59,7 @@ for (const route of routes) {
     // Se quitan el título y la descripción genéricos de la plantilla: cada página trae los suyos.
     .replace(/<title>[\s\S]*?<\/title>\s*/, "")
     .replace(/<meta\s+name="description"[\s\S]*?\/>\s*/, "")
-    .replace("<!--seo-head-->", head)
+    .replace("<!--seo-head-->", analyticsHead ? `${head}\n    ${analyticsHead}` : head)
     .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
   const file = route === "/" ? path.join(dist, "index.html") : path.join(dist, route, "index.html");
   await mkdir(path.dirname(file), { recursive: true });
@@ -60,4 +82,6 @@ await writeFile(
 );
 
 await rm(ssrDir, { recursive: true, force: true });
-console.log(`Prerender: ${routes.length} páginas + sitemap.xml, robots.txt, 404.html (sitio: ${SITE_URL})`);
+console.log(
+  `Prerender: ${routes.length} páginas + sitemap.xml, robots.txt, 404.html (sitio: ${SITE_URL}; medición: ${gtmId ? `Tag Manager ${gtmId}` : gaId ? `GA4 ${gaId}` : "desactivada"})`,
+);

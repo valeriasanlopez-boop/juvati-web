@@ -14,6 +14,7 @@ declare global {
 }
 
 let started = false;
+let firstRoute = true;
 
 const inAdmin = () => location.pathname.startsWith("/admin");
 
@@ -33,7 +34,10 @@ export function track(name: string, params: Record<string, unknown> = {}) {
  * Con Tag Manager llega como el evento `spa_page_view`.
  */
 export function pageView(path: string) {
-  if (!started || path.startsWith("/admin")) return;
+  // Con Tag Manager la primera página ya la mide el propio contenedor al cargar.
+  const skip = GTM_ID && firstRoute;
+  firstRoute = false;
+  if (!started || skip || path.startsWith("/admin")) return;
   send(GTM_ID ? "spa_page_view" : "page_view", { page_path: path, page_location: location.href, page_title: document.title });
 }
 
@@ -51,6 +55,15 @@ export function initAnalytics() {
   if ((!GTM_ID && !GA_ID) || started || typeof window === "undefined") return;
   started = true;
   window.dataLayer = window.dataLayer || [];
+  document.addEventListener("click", onClick, true);
+  // Normalmente la etiqueta ya viene escrita en el HTML (scripts/prerender.mjs). Solo se inserta aquí si falta.
+  if (document.querySelector("script[src*='googletagmanager.com']")) {
+    window.gtag ??= function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer.push(arguments);
+    };
+    return;
+  }
   const script = document.createElement("script");
   script.async = true;
   if (GTM_ID) {
@@ -68,5 +81,4 @@ export function initAnalytics() {
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
   }
   document.head.appendChild(script);
-  document.addEventListener("click", onClick, true);
 }
